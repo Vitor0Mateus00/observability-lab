@@ -26,7 +26,7 @@ flowchart LR
   P --- V[(Volume TSDB)]
 ```
 
-Leia [Arquitetura e decisões](docs/ARCHITECTURE.md) para entender a implementação, os limites e os exercícios.
+Leia [Arquitetura e decisões](ARCHITECTURE.md) para entender a implementação, os limites e os exercícios.
 
 ## Estado do projeto
 
