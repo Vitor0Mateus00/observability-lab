@@ -1,0 +1,78 @@
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:{{ otel_health_port }}
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 127.0.0.1:{{ otel_grpc_port }}
+      http:
+        endpoint: 127.0.0.1:{{ otel_http_port }}
+
+  hostmetrics:
+    root_path: /hostfs
+    collection_interval: {{ otel_collection_interval }}
+    scrapers:
+      cpu:
+      memory:
+      disk:
+      filesystem:
+      network:
+      load:
+      paging:
+      processes:
+      system:
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: {{ otel_memory_limit_mib }}
+    spike_limit_mib: {{ otel_memory_spike_limit_mib }}
+
+  resourcedetection:
+    detectors: [system]
+    timeout: 5s
+    override: false
+    system:
+      hostname_sources: [os]
+
+  resource:
+    attributes:
+      - key: host.name
+        value: "{{ inventory_hostname }}"
+        action: upsert
+
+      - key: deployment.environment.name
+        value: "lab"
+        action: upsert
+
+  batch:
+    timeout: 5s
+    send_batch_size: 1024
+
+exporters:
+  prometheusremotewrite:
+    endpoint: "{{ otel_prometheus_endpoint }}"
+
+    resource_to_telemetry_conversion:
+      enabled: true
+
+service:
+  extensions:
+    - health_check
+
+  pipelines:
+    metrics:
+      receivers:
+        - hostmetrics
+        - otlp
+
+      processors:
+        - memory_limiter
+        - resourcedetection
+        - resource
+        - batch
+
+      exporters:
+        - prometheusremotewrite

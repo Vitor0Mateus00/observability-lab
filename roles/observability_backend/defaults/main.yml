@@ -1,0 +1,13 @@
+---
+backend_dir: /opt/observability/backend
+
+prometheus_image: prom/prometheus:v3.5.0
+grafana_image: grafana/grafana:12.1.0
+alertmanager_image: prom/alertmanager:v0.28.1
+
+prometheus_retention_time: 30d
+prometheus_retention_size: 20GB
+
+prometheus_port: 9090
+grafana_port: 3000
+alertmanager_port: 9093

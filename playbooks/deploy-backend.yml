@@ -1,0 +1,7 @@
+---
+- name: Deploy observability backend
+  hosts: controllers
+  become: true
+
+  roles:
+    - observability_backend

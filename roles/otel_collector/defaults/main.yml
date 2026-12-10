@@ -1,0 +1,20 @@
+---
+otel_collector_version: "0.162.0"
+
+otel_collector_image: "otel/opentelemetry-collector-contrib:{{ otel_collector_version }}"
+
+otel_collector_dir: /opt/observability/collector
+
+otel_collection_interval: 15s
+
+otel_prometheus_endpoint: >-
+  {{ 'http://127.0.0.1:9090/api/v1/write'
+     if inventory_hostname in groups['controllers']
+     else 'http://192.168.100.8:9090/api/v1/write' }}
+
+otel_grpc_port: 4317
+otel_http_port: 4318
+otel_health_port: 13133
+
+otel_memory_limit_mib: 256
+otel_memory_spike_limit_mib: 64

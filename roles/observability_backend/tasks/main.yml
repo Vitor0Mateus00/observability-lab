@@ -1,0 +1,48 @@
+---
+- name: Create backend directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - "{{ backend_dir }}"
+    - "{{ backend_dir }}/prometheus"
+    - "{{ backend_dir }}/prometheus/rules"
+    - "{{ backend_dir }}/grafana"
+    - "{{ backend_dir }}/grafana/provisioning"
+    - "{{ backend_dir }}/grafana/provisioning/datasources"
+    - "{{ backend_dir }}/alertmanager"
+
+- name: Deploy backend configuration files
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ backend_dir }}/{{ item.dest }}"
+    mode: '0644'
+  loop:
+    - src: compose.yml.j2
+      dest: compose.yml
+
+    - src: prometheus.yml.j2
+      dest: prometheus/prometheus.yml
+
+    - src: alerts.yml.j2
+      dest: prometheus/rules/alerts.yml
+
+    - src: alertmanager.yml.j2
+      dest: alertmanager/alertmanager.yml
+
+    - src: datasource.yml.j2
+      dest: grafana/provisioning/datasources/prometheus.yml
+  register: backend_configs
+
+- name: Deploy observability backend
+  community.docker.docker_compose_v2:
+    project_src: "{{ backend_dir }}"
+    state: present
+    pull: missing
+
+- name: Reload backend after configuration changes
+  community.docker.docker_compose_v2:
+    project_src: "{{ backend_dir }}"
+    state: restarted
+  when: backend_configs.changed

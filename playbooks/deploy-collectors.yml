@@ -1,0 +1,8 @@
+---
+- name: Deploy OpenTelemetry Collectors
+  hosts: collectors
+  become: true
+  gather_facts: true
+
+  roles:
+    - otel_collector

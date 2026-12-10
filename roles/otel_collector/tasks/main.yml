@@ -1,0 +1,43 @@
+---
+- name: Create OpenTelemetry Collector directory
+  ansible.builtin.file:
+    path: "{{ otel_collector_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy OpenTelemetry Collector configuration
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: "{{ otel_collector_dir }}/config.yaml"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart OpenTelemetry Collector
+
+- name: Deploy OpenTelemetry Collector Compose
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ otel_collector_dir }}/compose.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Pull and start OpenTelemetry Collector
+  community.docker.docker_compose_v2:
+    project_src: "{{ otel_collector_dir }}"
+    state: present
+    pull: missing
+
+- name: Apply pending handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Validate OpenTelemetry Collector health
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ otel_health_port }}/"
+    status_code: 200
+  register: otel_health
+  retries: 10
+  delay: 3
+  until: otel_health.status | default(0) == 200

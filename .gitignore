@@ -1,0 +1,41 @@
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+secrets.yml
+secrets.yaml
+vault.yml
+vault.yaml
+.vault_pass*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# Ansible
+*.retry
+.ansible/
+ansible.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs and temporary files
+*.log
+*.tmp
+*.tar.gz
+
+# Docker persistent data
+data/
+prometheus_data/
+grafana_data/
+alertmanager_data/
